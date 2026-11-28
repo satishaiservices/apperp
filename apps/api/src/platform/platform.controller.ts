@@ -9,8 +9,8 @@ import {
   Req,
   Query,
   UseGuards,
-  ParseUUIDPipe,
 } from '@nestjs/common';
+import { ParseEntityIdPipe } from '../common/utils/entity-id';
 import { PlatformService } from './platform.service';
 import { AuditService } from '../audit/audit.service';
 import { JwtAuthGuard, type AuthenticatedUser } from '../auth/jwt-auth.guard';
@@ -67,7 +67,7 @@ export class PlatformController {
   @Patch('admins/:id')
   updatePlatformAdmin(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseEntityIdPipe) id: string,
     @Body() body: UpdateSuperadminDto,
   ) {
     return this.platformService.updatePlatformAdmin(req.user, id, body);
@@ -76,7 +76,7 @@ export class PlatformController {
   @Delete('admins/:id')
   deletePlatformAdmin(
     @Req() req: { user: AuthenticatedUser },
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseEntityIdPipe) id: string,
   ) {
     return this.platformService.deletePlatformAdmin(req.user, id);
   }
@@ -87,7 +87,7 @@ export class PlatformController {
   }
 
   @Get('tenants/:id')
-  getTenantDetails(@Param('id', ParseUUIDPipe) id: string) {
+  getTenantDetails(@Param('id', ParseEntityIdPipe) id: string) {
     return this.platformService.getTenantDetails(id);
   }
 
@@ -98,7 +98,7 @@ export class PlatformController {
 
   @Patch('tenants/:id')
   updateTenant(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseEntityIdPipe) id: string,
     @Body() body: UpdateTenantDto,
   ) {
     return this.platformService.updateTenant(id, body);
@@ -106,8 +106,8 @@ export class PlatformController {
 
   @Post('tenants/:id/users/:userId/reset-password')
   resetUserPassword(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Param('userId', ParseUUIDPipe) userId: string,
+    @Param('id', ParseEntityIdPipe) id: string,
+    @Param('userId', ParseEntityIdPipe) userId: string,
     @Body() body: { newPassword?: string },
   ) {
     return this.platformService.resetUserPassword(id, userId, body.newPassword);
@@ -115,7 +115,7 @@ export class PlatformController {
 
   @Post('tenants/:id/users')
   addUserToTenant(
-    @Param('id', ParseUUIDPipe) id: string,
+    @Param('id', ParseEntityIdPipe) id: string,
     @Body() body: AddTenantUserDto,
   ) {
     return this.platformService.addUserToTenant(id, body);

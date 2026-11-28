@@ -1,5 +1,7 @@
 'use client';
 
+import { refreshAccessToken } from '@/lib/api-client';
+
 import React, { useState, useEffect } from 'react';
 
 interface AuthenticatedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -28,15 +30,20 @@ export function AuthenticatedImage({
       return;
     }
 
-    const token = typeof window !== 'undefined' ? localStorage.getItem('vyhir_token') : null;
+    const load = async (): Promise<Blob> => {
+      const get = (token: string | null) =>
+        fetch(src, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      let res = await get(localStorage.getItem('vyhir_token'));
+      if (res.status === 401) {
+        // Access tokens last 15 minutes: renew once and retry.
+        const renewed = await refreshAccessToken();
+        if (renewed) res = await get(renewed);
+      }
+      if (!res.ok) throw new Error(`Failed to load image (${res.status})`);
+      return res.blob();
+    };
 
-    fetch(src, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to load image');
-        return res.blob();
-      })
+    load()
       .then((blob) => {
         if (!active) return;
         createdUrl = URL.createObjectURL(blob);

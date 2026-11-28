@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PlatformController = void 0;
 const common_1 = require("@nestjs/common");
+const entity_id_1 = require("../common/utils/entity-id");
 const platform_service_1 = require("./platform.service");
 const audit_service_1 = require("../audit/audit.service");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
@@ -102,7 +103,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)('admins/:id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String, platform_dto_1.UpdateSuperadminDto]),
@@ -111,7 +112,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)('admins/:id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
@@ -124,7 +125,7 @@ __decorate([
 ], PlatformController.prototype, "getTenants", null);
 __decorate([
     (0, common_1.Get)('tenants/:id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
@@ -138,7 +139,7 @@ __decorate([
 ], PlatformController.prototype, "createTenant", null);
 __decorate([
     (0, common_1.Patch)('tenants/:id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, platform_dto_1.UpdateTenantDto]),
@@ -146,8 +147,8 @@ __decorate([
 ], PlatformController.prototype, "updateTenant", null);
 __decorate([
     (0, common_1.Post)('tenants/:id/users/:userId/reset-password'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Param)('userId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
+    __param(1, (0, common_1.Param)('userId', entity_id_1.ParseEntityIdPipe)),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String, Object]),
@@ -155,7 +156,7 @@ __decorate([
 ], PlatformController.prototype, "resetUserPassword", null);
 __decorate([
     (0, common_1.Post)('tenants/:id/users'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('id', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, platform_dto_1.AddTenantUserDto]),

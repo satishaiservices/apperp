@@ -49,6 +49,34 @@ export function clearStoredSession() {
   clearAuthCookie();
 }
 
+/**
+ * Get a new access token using the httpOnly refresh cookie. Returns null when the
+ * session cannot be renewed. Shared by apiRequest and image loading.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...SESSION_MODE_HEADER },
+      credentials: 'include',
+      body: '{}',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data.accessToken) return null;
+    localStorage.setItem('vyhir_token', data.accessToken);
+    setAuthCookie();
+    return data.accessToken;
+  } catch {
+    return null;
+  }
+}
+
+/** URL of a submission photo, served by the API (same origin in production). */
+export function submissionPhotoUrl(submissionId: string, photoId: string): string {
+  return `${getApiBaseUrl()}/submissions/${submissionId}/photos/${photoId}`;
+}
+
 export async function apiRequest<T = any>(
   endpoint: string,
   options: RequestInit = {},
@@ -86,37 +114,20 @@ export async function apiRequest<T = any>(
       !endpoint.includes('/auth/login') &&
       !endpoint.includes('/auth/refresh')
     ) {
-      try {
-        // The refresh token travels only as an httpOnly cookie.
-        const refreshRes = await fetch(`${apiBase}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...SESSION_MODE_HEADER },
+      const newToken = await refreshAccessToken();
+      if (newToken) {
+        // Replay original request with renewed access token
+        headers['Authorization'] = `Bearer ${newToken}`;
+        const retryResponse = await fetch(url, {
+          ...options,
+          headers,
           credentials: 'include',
-          body: '{}',
         });
 
-        if (refreshRes.ok) {
-          const data = await refreshRes.json();
-          if (data.accessToken) {
-            localStorage.setItem('vyhir_token', data.accessToken);
-            setAuthCookie();
-
-            // Replay original request with renewed access token
-            headers['Authorization'] = `Bearer ${data.accessToken}`;
-            const retryResponse = await fetch(url, {
-              ...options,
-              headers,
-              credentials: 'include',
-            });
-
-            if (retryResponse.ok) {
-              if (retryResponse.status === 204) return {} as T;
-              return retryResponse.json();
-            }
-          }
+        if (retryResponse.ok) {
+          if (retryResponse.status === 204) return {} as T;
+          return retryResponse.json();
         }
-      } catch {
-        // Token refresh attempt failed
       }
 
       // If refresh failed or unavailable, clear stale session

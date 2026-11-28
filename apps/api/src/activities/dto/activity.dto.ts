@@ -8,14 +8,14 @@ import {
   Min,
   Max,
   IsArray,
-  IsUUID,
 } from 'class-validator';
+import { IsEntityId } from '../../common/utils/entity-id';
 import { Type } from 'class-transformer';
 
 export class CreateActivityDto {
   @IsString()
   @IsOptional()
-  @IsUUID()
+  @IsEntityId()
   parentId?: string;
 
   @IsString()
@@ -133,6 +133,6 @@ export class UpdateActivityDto {
 
 export class SetAssignmentsDto {
   @IsArray()
-  @IsUUID('all', { each: true })
+  @IsEntityId({ each: true })
   membershipIds!: string[];
 }

@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SetAssignmentsDto = exports.UpdateActivityDto = exports.CreateActivityDto = void 0;
 const class_validator_1 = require("class-validator");
+const entity_id_1 = require("../../common/utils/entity-id");
 const class_transformer_1 = require("class-transformer");
 class CreateActivityDto {
     parentId;
@@ -30,7 +31,7 @@ exports.CreateActivityDto = CreateActivityDto;
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsUUID)(),
+    (0, entity_id_1.IsEntityId)(),
     __metadata("design:type", String)
 ], CreateActivityDto.prototype, "parentId", void 0);
 __decorate([
@@ -185,7 +186,7 @@ class SetAssignmentsDto {
 exports.SetAssignmentsDto = SetAssignmentsDto;
 __decorate([
     (0, class_validator_1.IsArray)(),
-    (0, class_validator_1.IsUUID)('all', { each: true }),
+    (0, entity_id_1.IsEntityId)({ each: true }),
     __metadata("design:type", Array)
 ], SetAssignmentsDto.prototype, "membershipIds", void 0);
 //# sourceMappingURL=activity.dto.js.map

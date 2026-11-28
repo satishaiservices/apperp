@@ -4,9 +4,9 @@ import {
   IsOptional,
   MaxLength,
   IsArray,
-  IsUUID,
   IsNumber,
 } from 'class-validator';
+import { IsEntityId } from '../../common/utils/entity-id';
 import { Type } from 'class-transformer';
 
 export class CreateSubmissionDto {
@@ -21,7 +21,7 @@ export class CreateSubmissionDto {
   endChainage!: string;
 
   @IsArray()
-  @IsUUID('all', { each: true })
+  @IsEntityId({ each: true })
   activityIds!: string[];
 
   @IsNumber()

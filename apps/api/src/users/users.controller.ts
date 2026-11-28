@@ -4,11 +4,11 @@ import {
   Delete,
   Get,
   Param,
-  ParseUUIDPipe,
   Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { ParseEntityIdPipe } from '../common/utils/entity-id';
 
 import { UsersService } from './users.service';
 import { JwtAuthGuard, type AuthenticatedUser } from '../auth/jwt-auth.guard';
@@ -34,7 +34,7 @@ export class UsersController {
   @Get(':membershipId')
   @RequirePermissions('users.view')
   getMember(
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Req() req: { user: AuthenticatedUser },
   ) {
     return this.usersService.getMember(req.user, membershipId);
@@ -60,7 +60,7 @@ export class UsersController {
   @Post(':membershipId/reset-password')
   @RequirePermissions('users.update')
   resetPassword(
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Body() body: { newPassword?: string },
     @Req() req: { user: AuthenticatedUser },
   ) {
@@ -83,7 +83,7 @@ export class UsersController {
   @Post(':membershipId/deactivate')
   @RequirePermissions('users.update')
   deactivate(
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Req() req: { user: AuthenticatedUser },
   ) {
     return this.usersService.setMembershipStatus(
@@ -96,7 +96,7 @@ export class UsersController {
   @Post(':membershipId/activate')
   @RequirePermissions('users.update')
   activate(
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Req() req: { user: AuthenticatedUser },
   ) {
     return this.usersService.setMembershipStatus(
@@ -109,7 +109,7 @@ export class UsersController {
   @Delete(':membershipId')
   @RequirePermissions('users.delete')
   removeMember(
-    @Param('membershipId', ParseUUIDPipe) membershipId: string,
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Req() req: { user: AuthenticatedUser },
   ) {
     return this.usersService.setMembershipStatus(

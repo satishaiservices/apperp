@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateSubmissionDto = void 0;
 const class_validator_1 = require("class-validator");
+const entity_id_1 = require("../../common/utils/entity-id");
 const class_transformer_1 = require("class-transformer");
 class CreateSubmissionDto {
     startChainage;
@@ -37,7 +38,7 @@ __decorate([
 ], CreateSubmissionDto.prototype, "endChainage", void 0);
 __decorate([
     (0, class_validator_1.IsArray)(),
-    (0, class_validator_1.IsUUID)('all', { each: true }),
+    (0, entity_id_1.IsEntityId)({ each: true }),
     __metadata("design:type", Array)
 ], CreateSubmissionDto.prototype, "activityIds", void 0);
 __decorate([

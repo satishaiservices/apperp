@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UsersController = void 0;
 const common_1 = require("@nestjs/common");
+const entity_id_1 = require("../common/utils/entity-id");
 const users_service_1 = require("./users.service");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permissions_guard_1 = require("../rbac/permissions.guard");
@@ -70,7 +71,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':membershipId'),
     (0, permissions_decorator_1.RequirePermissions)('users.view'),
-    __param(0, (0, common_1.Param)('membershipId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -88,7 +89,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':membershipId/reset-password'),
     (0, permissions_decorator_1.RequirePermissions)('users.update'),
-    __param(0, (0, common_1.Param)('membershipId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Body)()),
     __param(2, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -107,7 +108,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':membershipId/deactivate'),
     (0, permissions_decorator_1.RequirePermissions)('users.update'),
-    __param(0, (0, common_1.Param)('membershipId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -116,7 +117,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':membershipId/activate'),
     (0, permissions_decorator_1.RequirePermissions)('users.update'),
-    __param(0, (0, common_1.Param)('membershipId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
@@ -125,7 +126,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':membershipId'),
     (0, permissions_decorator_1.RequirePermissions)('users.delete'),
-    __param(0, (0, common_1.Param)('membershipId', common_1.ParseUUIDPipe)),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
