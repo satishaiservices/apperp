@@ -77,6 +77,12 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      {
+        // HTML must never be cached by the proxy in front of the app: a page cached for a
+        // year kept pointing at JS files from a previous deploy ("Application System fault").
+        source: '/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)',
+        headers: [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }],
+      },
     ];
   },
   async rewrites() {
