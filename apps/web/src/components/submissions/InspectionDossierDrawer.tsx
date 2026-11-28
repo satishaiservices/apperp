@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { AuthenticatedImage } from '@/components/common/AuthenticatedImage';
+import { submissionPhotoUrl } from '@/lib/api-client';
 
 interface InspectionDossierDrawerProps {
   submission: any | null;
@@ -59,20 +60,7 @@ export function InspectionDossierDrawer({
     }
   }
 
-  const getPhotoUrl = (photoId: string) => {
-    if (
-      typeof window !== 'undefined' &&
-      window.location.hostname !== 'localhost' &&
-      window.location.hostname !== '127.0.0.1'
-    ) {
-      return `/api-proxy/submissions/${submission.id}/photos/${photoId}`;
-    }
-
-    let base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    // Strip trailing /api/v1 or slash so we don't end up with /api/v1/api/v1
-    base = base.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
-    return `${base}/api/v1/submissions/${submission.id}/photos/${photoId}`;
-  };
+  const getPhotoUrl = (photoId: string) => submissionPhotoUrl(submission.id, photoId);
 
   return (
     <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl flex flex-col text-xs animate-in slide-in-from-right duration-200">
