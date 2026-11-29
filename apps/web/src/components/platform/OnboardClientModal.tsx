@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api-client';
 import {
   X,
@@ -37,6 +37,22 @@ export function OnboardClientModal({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [createdResult, setCreatedResult] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setName('');
+      setSlug('');
+      setAdminFullName('');
+      setAdminUsername('');
+      setAdminEmail('');
+      setAdminPhone('');
+      setAdminPassword('ApexSecure@2026');
+      setTier('ENTERPRISE');
+      setError(null);
+      setCopied(false);
+      setCreatedResult(null);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
