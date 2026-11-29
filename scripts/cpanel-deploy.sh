@@ -29,6 +29,9 @@ for app in api web; do
     git -C "$REPO" checkout -- "apps/$app/package-lock.json" "apps/$app/package.json" || true
     echo "$hash" > "$stamp"
   fi
+  if [ "$app" = "web" ]; then
+    rm -rf "$dir/.next/server/route-cache" "$dir/.next/cache"
+  fi
   touch "$dir/tmp/restart.txt"
   echo "-- restarted $app"
 done
