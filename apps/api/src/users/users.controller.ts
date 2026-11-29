@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -106,16 +107,29 @@ export class UsersController {
     );
   }
 
+  @Patch(':membershipId')
+  @RequirePermissions('users.update')
+  updateEmployee(
+    @Param('membershipId', ParseEntityIdPipe) membershipId: string,
+    @Body()
+    body: {
+      fullName?: string;
+      username?: string;
+      email?: string;
+      phone?: string;
+      roleName?: string;
+    },
+    @Req() req: { user: AuthenticatedUser },
+  ) {
+    return this.usersService.updateEmployee(req.user, membershipId, body);
+  }
+
   @Delete(':membershipId')
   @RequirePermissions('users.delete')
   removeMember(
     @Param('membershipId', ParseEntityIdPipe) membershipId: string,
     @Req() req: { user: AuthenticatedUser },
   ) {
-    return this.usersService.setMembershipStatus(
-      req.user,
-      membershipId,
-      'INACTIVE',
-    );
+    return this.usersService.deleteMember(req.user, membershipId);
   }
 }

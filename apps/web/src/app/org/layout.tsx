@@ -10,7 +10,6 @@ import {
   FileCheck2,
   Clock,
   Users,
-  ShieldAlert,
   LogOut,
   Building2,
   Radio,
@@ -48,7 +47,6 @@ export default function OrgLayout({ children }: { children: React.ReactNode }) {
     { label: 'Field Submissions', href: '/org/submissions', icon: FileCheck2 },
     { label: 'Attendance & Logs', href: '/org/attendance', icon: Clock },
     { label: 'Workforce & Crew', href: '/org/employees', icon: Users },
-    { label: 'Audit Trail', href: '/org/audit', icon: ShieldAlert },
   ];
 
   return (
