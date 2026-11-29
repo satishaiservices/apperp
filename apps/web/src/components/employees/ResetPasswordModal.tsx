@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { apiRequest } from '@/lib/api-client';
 import {
   X,
@@ -29,6 +29,13 @@ export function ResetPasswordModal({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setNewPassword('Pass@2026!');
+    setError(null);
+    setResult(null);
+    setCopied(false);
+  }, [membershipId]);
 
   if (!membershipId) return null;
 

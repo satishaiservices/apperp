@@ -220,6 +220,13 @@ export function ManageTenantDrawer({
     }
   };
 
+  const closeResetDialog = () => {
+    setResettingUser(null);
+    setResetSuccess(null);
+    setNewPassword('');
+    setCopiedPass(false);
+  };
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedPass(true);
@@ -631,7 +638,7 @@ export function ManageTenantDrawer({
                 <h4 className="font-bold text-sm text-slate-900">Reset User Password</h4>
               </div>
               <button
-                onClick={() => setResettingUser(null)}
+                onClick={closeResetDialog}
                 className="text-slate-400 hover:text-slate-600"
               >
                 <X className="w-4 h-4" />
@@ -667,7 +674,7 @@ export function ManageTenantDrawer({
                   Provide this password to the employee to sign in to the portal and mobile app.
                 </p>
                 <button
-                  onClick={() => setResettingUser(null)}
+                  onClick={closeResetDialog}
                   className="w-full mt-2 py-1.5 bg-[#0A5C36] text-white font-bold text-xs rounded"
                 >
                   Done
