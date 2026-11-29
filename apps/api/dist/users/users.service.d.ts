@@ -141,4 +141,57 @@ export declare class UsersService {
         username: string | null;
         temporaryPassword: string;
     }>;
+    updateEmployee(auth: AuthenticatedUser, membershipId: string, input: {
+        fullName?: string;
+        username?: string;
+        email?: string;
+        phone?: string;
+        roleName?: string;
+    }): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        membershipStatus: string;
+        joinedAt: Date | null;
+        user: {
+            id: string;
+            status: string;
+            fullName: string;
+            username: string | null;
+            email: string | null;
+            phone: string | null;
+        };
+        membershipRoles: ({
+            role: {
+                rolePermissions: ({
+                    permission: {
+                        id: string;
+                        permissionKey: string;
+                        description: string | null;
+                    };
+                } & {
+                    createdAt: Date;
+                    tenantId: string;
+                    roleId: string;
+                    permissionId: string;
+                })[];
+            } & {
+                id: string;
+                name: string;
+                createdAt: Date;
+                tenantId: string;
+                description: string | null;
+                isSystemRole: boolean;
+            };
+        } & {
+            tenantId: string;
+            roleId: string;
+            tenantMembershipId: string;
+            assignedAt: Date;
+        })[];
+    }>;
+    deleteMember(auth: AuthenticatedUser, membershipId: string): Promise<{
+        success: boolean;
+        message: string;
+    }>;
 }

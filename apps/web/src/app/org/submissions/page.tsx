@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { apiRequest } from '@/lib/api-client';
 import { InspectionDossierDrawer } from '@/components/submissions/InspectionDossierDrawer';
-import { exportSubmissionsToCsv } from '@/lib/export-utils';
+import { exportSubmissions, type ExportFormat } from '@/lib/export-utils';
 import {
   FileCheck2,
   Download,
@@ -244,8 +244,8 @@ export default function SubmissionsPage() {
     return projects.find((p) => p.id === selectedProjectId) || null;
   }, [selectedProjectId, projects]);
 
-  const handleExport = (format: 'csv' | 'xlsx') => {
-    exportSubmissionsToCsv(filtered);
+  const handleExport = (format: ExportFormat) => {
+    exportSubmissions(filtered, format);
     setShowExportMenu(false);
   };
 
@@ -313,6 +313,13 @@ export default function SubmissionsPage() {
                 >
                   <FileCheck2 className="w-4 h-4 text-emerald-700" />
                   Export to CSV (.csv)
+                </button>
+                <button
+                  onClick={() => handleExport('pdf')}
+                  className="w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0A5C36] flex items-center gap-2 font-medium"
+                >
+                  <Download className="w-4 h-4 text-emerald-700" />
+                  Export to PDF (.pdf)
                 </button>
               </div>
             )}

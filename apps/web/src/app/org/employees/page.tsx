@@ -5,10 +5,16 @@ import { apiRequest } from '@/lib/api-client';
 import { AddEmployeeModal } from '@/components/employees/AddEmployeeModal';
 import { ResetPasswordModal } from '@/components/employees/ResetPasswordModal';
 import {
+  EditEmployeeModal,
+  type EditableEmployee,
+} from '@/components/employees/EditEmployeeModal';
+import {
   Users,
   UserPlus,
   Search,
   KeyRound,
+  Pencil,
+  Trash2,
   ShieldCheck,
   ShieldAlert,
   Phone,
@@ -25,6 +31,7 @@ export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [resetModalData, setResetModalData] = useState<{ id: string; name: string } | null>(null);
+  const [editEmployee, setEditEmployee] = useState<EditableEmployee | null>(null);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
 
@@ -51,6 +58,18 @@ export default function EmployeesPage() {
       fetchEmployees();
     } catch (err: any) {
       alert(err.message || `Failed to ${action} user`);
+    }
+  };
+
+  const handleDeleteEmployee = async (membershipId: string, fullName: string) => {
+    if (!window.confirm(`Delete employee "${fullName}"? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await apiRequest(`/users/${membershipId}`, { method: 'DELETE' });
+      fetchEmployees();
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete employee');
     }
   };
 
@@ -274,7 +293,24 @@ export default function EmployeesPage() {
 
                       {/* Actions */}
                       <td className="py-3 px-4 text-right">
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() =>
+                              setEditEmployee({
+                                membershipId: item.id,
+                                fullName: item.user.fullName || '',
+                                username: item.user.username || '',
+                                email: item.user.email || '',
+                                phone: item.user.phone || '',
+                                roleName,
+                              })
+                            }
+                            className="px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-100 transition-colors flex items-center gap-1 cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3 text-slate-400" />
+                            Edit
+                          </button>
+
                           <button
                             onClick={() => setResetModalData({ id: item.id, name: item.user.fullName })}
                             className="px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 border border-slate-200 rounded hover:bg-slate-100 transition-colors flex items-center gap-1 cursor-pointer"
@@ -284,16 +320,26 @@ export default function EmployeesPage() {
                           </button>
 
                           {roleName !== 'OWNER' && (
-                            <button
-                              onClick={() => handleToggleStatus(item.id, item.membershipStatus)}
-                              className={`px-2 py-1 text-[11px] font-semibold rounded border transition-colors cursor-pointer ${
-                                isActive
-                                  ? 'border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50'
-                                  : 'border-emerald-300 text-[#0A5C36] hover:bg-emerald-50'
-                              }`}
-                            >
-                              {isActive ? 'Deactivate' : 'Activate'}
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleToggleStatus(item.id, item.membershipStatus)}
+                                className={`px-2 py-1 text-[11px] font-semibold rounded border transition-colors cursor-pointer ${
+                                  isActive
+                                    ? 'border-slate-200 text-slate-500 hover:text-amber-700 hover:bg-amber-50'
+                                    : 'border-emerald-300 text-[#0A5C36] hover:bg-emerald-50'
+                                }`}
+                              >
+                                {isActive ? 'Deactivate' : 'Activate'}
+                              </button>
+
+                              <button
+                                onClick={() => handleDeleteEmployee(item.id, item.user.fullName)}
+                                className="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 border border-rose-200 rounded hover:bg-rose-50 transition-colors flex items-center gap-1 cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                Delete
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -324,6 +370,13 @@ export default function EmployeesPage() {
         membershipId={resetModalData?.id || null}
         employeeName={resetModalData?.name || null}
         onClose={() => setResetModalData(null)}
+        onSuccess={fetchEmployees}
+      />
+
+      {/* Edit Employee Modal */}
+      <EditEmployeeModal
+        employee={editEmployee}
+        onClose={() => setEditEmployee(null)}
         onSuccess={fetchEmployees}
       />
     </div>

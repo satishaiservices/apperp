@@ -48,8 +48,11 @@ let UsersController = class UsersController {
     activate(membershipId, req) {
         return this.usersService.setMembershipStatus(req.user, membershipId, 'ACTIVE');
     }
+    updateEmployee(membershipId, body, req) {
+        return this.usersService.updateEmployee(req.user, membershipId, body);
+    }
     removeMember(membershipId, req) {
-        return this.usersService.setMembershipStatus(req.user, membershipId, 'INACTIVE');
+        return this.usersService.deleteMember(req.user, membershipId);
     }
 };
 exports.UsersController = UsersController;
@@ -123,6 +126,16 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "activate", null);
+__decorate([
+    (0, common_1.Patch)(':membershipId'),
+    (0, permissions_decorator_1.RequirePermissions)('users.update'),
+    __param(0, (0, common_1.Param)('membershipId', entity_id_1.ParseEntityIdPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "updateEmployee", null);
 __decorate([
     (0, common_1.Delete)(':membershipId'),
     (0, permissions_decorator_1.RequirePermissions)('users.delete'),

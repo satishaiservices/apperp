@@ -1,9 +1,15 @@
+import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
+
 export function exportToCsv(
   filename: string,
   headers: string[],
   rows: (string | number | null | undefined)[][],
 ) {
-  const escapeCsv = (val: any) => {
+  const escapeCsv = (val: unknown) => {
     if (val === null || val === undefined) return '""';
     const str = String(val).replace(/"/g, '""');
     return `"${str}"`;
@@ -25,7 +31,69 @@ export function exportToCsv(
   URL.revokeObjectURL(url);
 }
 
-export function exportSubmissionsToCsv(submissions: any[]) {
+export function exportToXlsx(
+  filename: string,
+  sheetName: string,
+  headers: string[],
+  rows: (string | number | null | undefined)[][],
+) {
+  const worksheet = XLSX.utils.aoa_to_sheet([
+    headers,
+    ...rows.map((row) => row.map((cell) => (cell === null || cell === undefined ? '' : cell))),
+  ]);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.slice(0, 31));
+  const outName = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
+  XLSX.writeFile(workbook, outName);
+}
+
+export function exportToPdf(
+  filename: string,
+  title: string,
+  headers: string[],
+  rows: (string | number | null | undefined)[][],
+) {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  doc.setFontSize(14);
+  doc.text(title, 40, 36);
+  doc.setFontSize(9);
+  doc.setTextColor(100);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 40, 52);
+
+  autoTable(doc, {
+    startY: 64,
+    head: [headers],
+    body: rows.map((row) =>
+      row.map((cell) => (cell === null || cell === undefined ? '' : String(cell))),
+    ),
+    styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' },
+    headStyles: { fillColor: [10, 92, 54], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    margin: { left: 40, right: 40 },
+  });
+
+  const outName = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
+  doc.save(outName);
+}
+
+function dispatchExport(
+  baseFilename: string,
+  sheetName: string,
+  title: string,
+  headers: string[],
+  rows: (string | number | null | undefined)[][],
+  format: ExportFormat,
+) {
+  if (format === 'xlsx') {
+    exportToXlsx(`${baseFilename}.xlsx`, sheetName, headers, rows);
+  } else if (format === 'pdf') {
+    exportToPdf(`${baseFilename}.pdf`, title, headers, rows);
+  } else {
+    exportToCsv(`${baseFilename}.csv`, headers, rows);
+  }
+}
+
+export function exportSubmissions(submissions: any[], format: ExportFormat = 'csv') {
   const headers = [
     'Reference ID',
     'Submission Date',
@@ -60,14 +128,15 @@ export function exportSubmissionsToCsv(submissions: any[]) {
     'VERIFIED',
   ]);
 
-  exportToCsv(
-    `CivilERP_Daily_Submissions_${new Date().toISOString().slice(0, 10)}.csv`,
-    headers,
-    rows,
-  );
+  const base = `CivilERP_Daily_Submissions_${new Date().toISOString().slice(0, 10)}`;
+  dispatchExport(base, 'Daily Submissions', 'VYHIR CivilERP - Daily Field Submissions', headers, rows, format);
 }
 
-export function exportAttendanceToCsv(attendance: any[]) {
+export function exportSubmissionsToCsv(submissions: any[]) {
+  exportSubmissions(submissions, 'csv');
+}
+
+export function exportAttendance(attendance: any[], format: ExportFormat = 'csv') {
   const headers = [
     'Employee Name',
     'Terminal Username',
@@ -102,9 +171,10 @@ export function exportAttendanceToCsv(attendance: any[]) {
     ];
   });
 
-  exportToCsv(
-    `CivilERP_Daily_Attendance_${new Date().toISOString().slice(0, 10)}.csv`,
-    headers,
-    rows,
-  );
+  const base = `CivilERP_Daily_Attendance_${new Date().toISOString().slice(0, 10)}`;
+  dispatchExport(base, 'Daily Attendance', 'VYHIR CivilERP - Daily Attendance & Muster Roll', headers, rows, format);
+}
+
+export function exportAttendanceToCsv(attendance: any[]) {
+  exportAttendance(attendance, 'csv');
 }

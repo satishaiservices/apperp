@@ -19,7 +19,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { apiRequest } from '@/lib/api-client';
-import { exportAttendanceToCsv } from '@/lib/export-utils';
+import { exportAttendance, type ExportFormat } from '@/lib/export-utils';
 
 interface AttendanceRecord {
   id: string;
@@ -84,8 +84,8 @@ export default function AttendancePage() {
     setSyncing(false);
   };
 
-  const handleExportCsv = () => {
-    exportAttendanceToCsv(records);
+  const handleExport = (format: ExportFormat) => {
+    exportAttendance(records, format);
   };
 
   const filteredRecords = records.filter((r) => {
@@ -135,7 +135,7 @@ export default function AttendancePage() {
           </button>
 
           <button
-            onClick={handleExportCsv}
+            onClick={() => handleExport('pdf')}
             className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm transition"
           >
             <Download className="w-3.5 h-3.5 text-gray-500" />
@@ -143,11 +143,19 @@ export default function AttendancePage() {
           </button>
 
           <button
-            onClick={handleExportCsv}
+            onClick={() => handleExport('csv')}
+            className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 shadow-sm transition"
+          >
+            <Download className="w-3.5 h-3.5 text-gray-500" />
+            Export CSV
+          </button>
+
+          <button
+            onClick={() => handleExport('xlsx')}
             className="inline-flex items-center gap-2 px-4 py-2 bg-[#0A5C36] hover:bg-[#08482a] text-white rounded-lg text-xs font-semibold shadow-sm transition"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            Export Daily Attendance (XLS/CSV)
+            Export Excel (.xlsx)
           </button>
         </div>
       </div>
@@ -500,13 +508,19 @@ export default function AttendancePage() {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={handleExportCsv}
+            onClick={() => handleExport('pdf')}
             className="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-xs font-semibold transition"
           >
             PDF Timesheet
           </button>
           <button
-            onClick={handleExportCsv}
+            onClick={() => handleExport('csv')}
+            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-xs font-semibold transition"
+          >
+            CSV Export
+          </button>
+          <button
+            onClick={() => handleExport('xlsx')}
             className="px-3.5 py-1.5 bg-white text-emerald-900 hover:bg-emerald-50 rounded-lg text-xs font-bold shadow-sm transition"
           >
             Excel Export

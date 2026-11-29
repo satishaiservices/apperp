@@ -165,15 +165,61 @@ export declare class UsersController {
         status: "ACTIVE" | "INACTIVE";
         message?: undefined;
     }>;
+    updateEmployee(membershipId: string, body: {
+        fullName?: string;
+        username?: string;
+        email?: string;
+        phone?: string;
+        roleName?: string;
+    }, req: {
+        user: AuthenticatedUser;
+    }): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        membershipStatus: string;
+        joinedAt: Date | null;
+        user: {
+            id: string;
+            status: string;
+            fullName: string;
+            username: string | null;
+            email: string | null;
+            phone: string | null;
+        };
+        membershipRoles: ({
+            role: {
+                rolePermissions: ({
+                    permission: {
+                        id: string;
+                        permissionKey: string;
+                        description: string | null;
+                    };
+                } & {
+                    createdAt: Date;
+                    tenantId: string;
+                    roleId: string;
+                    permissionId: string;
+                })[];
+            } & {
+                id: string;
+                name: string;
+                createdAt: Date;
+                tenantId: string;
+                description: string | null;
+                isSystemRole: boolean;
+            };
+        } & {
+            tenantId: string;
+            roleId: string;
+            tenantMembershipId: string;
+            assignedAt: Date;
+        })[];
+    }>;
     removeMember(membershipId: string, req: {
         user: AuthenticatedUser;
     }): Promise<{
-        membershipId: string;
-        status: "ACTIVE" | "INACTIVE";
+        success: boolean;
         message: string;
-    } | {
-        membershipId: string;
-        status: "ACTIVE" | "INACTIVE";
-        message?: undefined;
     }>;
 }
