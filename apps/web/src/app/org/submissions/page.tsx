@@ -3,7 +3,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { apiRequest } from '@/lib/api-client';
 import { InspectionDossierDrawer } from '@/components/submissions/InspectionDossierDrawer';
-import { exportSubmissions, type ExportFormat } from '@/lib/export-utils';
+import {
+  exportSubmissions,
+  exportSubmissionsXlsxWithPhotos,
+  exportSubmissionsPdfWithPhotos,
+  exportAllSubmissionPhotos,
+  type ExportFormat,
+} from '@/lib/export-utils';
 import {
   FileCheck2,
   Download,
@@ -18,6 +24,8 @@ import {
   Clock,
   Radio,
   FileSpreadsheet,
+  Images,
+  Loader2,
   ChevronDown,
   ChevronRight,
   TrendingUp,
@@ -38,6 +46,7 @@ export default function SubmissionsPage() {
   const [selectedDateWindow, setSelectedDateWindow] = useState('ALL');
   const [search, setSearch] = useState('');
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [exportStatus, setExportStatus] = useState<string | null>(null);
 
   // 1. Initial Load: Submissions, Projects, and Users (all tenant-scoped)
   useEffect(() => {
@@ -249,6 +258,20 @@ export default function SubmissionsPage() {
     setShowExportMenu(false);
   };
 
+  const runPhotoExport = async (
+    fn: (subs: any[], onProgress: (m: string) => void) => Promise<void>,
+  ) => {
+    setShowExportMenu(false);
+    setExportStatus('Preparing…');
+    try {
+      await fn(filtered, setExportStatus);
+    } catch (e: any) {
+      alert(e?.message || 'Export failed');
+    } finally {
+      setExportStatus(null);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Title & Stats Bar */}
@@ -291,15 +314,17 @@ export default function SubmissionsPage() {
           <div className="relative">
             <button
               onClick={() => setShowExportMenu(!showExportMenu)}
+              disabled={!!exportStatus}
               className="py-2 px-3.5 bg-[#0A5C36] hover:bg-[#084A2B] text-white font-bold text-xs rounded-lg flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              Export Data
+              {exportStatus ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              {exportStatus ?? 'Export Data'}
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
 
             {showExportMenu && (
-              <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-lg shadow-xl border border-slate-200 py-1 z-30 text-xs animate-in fade-in">
+              <div className="absolute right-0 mt-1.5 w-64 bg-white rounded-lg shadow-xl border border-slate-200 py-1 z-30 text-xs animate-in fade-in">
                 <button
                   onClick={() => handleExport('xlsx')}
                   className="w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0A5C36] flex items-center gap-2 font-medium"
@@ -320,6 +345,28 @@ export default function SubmissionsPage() {
                 >
                   <Download className="w-4 h-4 text-emerald-700" />
                   Export to PDF (.pdf)
+                </button>
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  onClick={() => runPhotoExport(exportSubmissionsXlsxWithPhotos)}
+                  className="w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0A5C36] flex items-center gap-2 font-medium"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+                  Excel with photos (.xlsx)
+                </button>
+                <button
+                  onClick={() => runPhotoExport(exportSubmissionsPdfWithPhotos)}
+                  className="w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0A5C36] flex items-center gap-2 font-medium"
+                >
+                  <Download className="w-4 h-4 text-emerald-700" />
+                  PDF with photos (.pdf)
+                </button>
+                <button
+                  onClick={() => runPhotoExport(exportAllSubmissionPhotos)}
+                  className="w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-[#0A5C36] flex items-center gap-2 font-medium"
+                >
+                  <Images className="w-4 h-4 text-emerald-700" />
+                  All photos (.zip)
                 </button>
               </div>
             )}
