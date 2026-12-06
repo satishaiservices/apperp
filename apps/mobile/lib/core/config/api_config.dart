@@ -26,6 +26,7 @@ class ApiConfig {
   }
 
   // Endpoints
+  static String get appVersion => '$baseUrl/app/version';
   static String get login => '$baseUrl/auth/login';
   static String get forgotPassword => '$baseUrl/auth/forgot-password';
   static String get resetPassword => '$baseUrl/auth/reset-password';

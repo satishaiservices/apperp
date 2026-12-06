@@ -39,6 +39,7 @@ export declare class ActivitiesService {
         progress: number;
         dueDate: Date | null;
     }[]>;
+    private compareActivityCodes;
     getActivityTree(auth: AuthenticatedUser, projectId: string): Promise<({
         subactivities: {
             id: string;

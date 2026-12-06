@@ -82,12 +82,14 @@ export function TwoLevelActivityWBS({ projectId }: TwoLevelActivityWBSProps) {
       const res = await apiRequest(`/projects/${projectId}/activities/tree`);
       setActivities(res);
 
-      // Expand all by default
-      const exp: Record<string, boolean> = {};
-      res.forEach((p: ParentActivity) => {
-        exp[p.id] = true;
+      // Collapsed by default; preserve any already-toggled sections on refresh
+      setExpanded((prev) => {
+        const exp: Record<string, boolean> = {};
+        res.forEach((p: ParentActivity) => {
+          exp[p.id] = prev[p.id] ?? false;
+        });
+        return exp;
       });
-      setExpanded(exp);
     } catch (e) {
       console.error('Failed to load activity tree', e);
     } finally {
@@ -285,7 +287,7 @@ export function TwoLevelActivityWBS({ projectId }: TwoLevelActivityWBSProps) {
       ) : (
         <div className="space-y-3">
           {activities.map((parent) => {
-            const isExp = expanded[parent.id] ?? true;
+            const isExp = expanded[parent.id] ?? false;
             return (
               <div
                 key={parent.id}

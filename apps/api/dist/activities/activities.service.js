@@ -87,7 +87,7 @@ let ActivitiesService = class ActivitiesService {
                 tenantMembershipId: auth.membershipId,
             },
         });
-        return this.prisma.activity.findMany({
+        const items = await this.prisma.activity.findMany({
             where: {
                 tenantId: auth.tenantId,
                 projectId,
@@ -117,10 +117,35 @@ let ActivitiesService = class ActivitiesService {
             },
             orderBy: { activityCode: 'asc' },
         });
+        return items.sort((a, b) => this.compareActivityCodes(a.activityCode, b.activityCode));
+    }
+    compareActivityCodes(a, b) {
+        const partsA = a.split('.');
+        const partsB = b.split('.');
+        const len = Math.max(partsA.length, partsB.length);
+        for (let i = 0; i < len; i++) {
+            const segA = partsA[i] ?? '';
+            const segB = partsB[i] ?? '';
+            const numA = /^\d+$/.test(segA) ? Number(segA) : NaN;
+            const numB = /^\d+$/.test(segB) ? Number(segB) : NaN;
+            if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+                if (numA !== numB)
+                    return numA - numB;
+            }
+            else {
+                const cmp = segA.localeCompare(segB, undefined, {
+                    numeric: true,
+                    sensitivity: 'base',
+                });
+                if (cmp !== 0)
+                    return cmp;
+            }
+        }
+        return 0;
     }
     async getActivityTree(auth, projectId) {
         await this.getProject(auth, projectId);
-        return this.prisma.activity.findMany({
+        const parents = await this.prisma.activity.findMany({
             where: {
                 tenantId: auth.tenantId,
                 projectId,
@@ -133,6 +158,11 @@ let ActivitiesService = class ActivitiesService {
             },
             orderBy: { activityCode: 'asc' },
         });
+        parents.sort((a, b) => this.compareActivityCodes(a.activityCode, b.activityCode));
+        for (const parent of parents) {
+            parent.subactivities.sort((a, b) => this.compareActivityCodes(a.activityCode, b.activityCode));
+        }
+        return parents;
     }
     async findOne(auth, id) {
         const activity = await this.prisma.activity.findFirst({
