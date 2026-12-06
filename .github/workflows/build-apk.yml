@@ -17,6 +17,9 @@ on:
 env:
   DEFAULT_API_URL: 'https://apperp.yecindia.com/api'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build Android Release APK
@@ -58,8 +61,27 @@ jobs:
       - name: Build Android Release APK
         run: |
           TARGET_API_URL="${{ github.event.inputs.api_url || env.DEFAULT_API_URL }}"
-          echo "Building Release APK with API_URL: $TARGET_API_URL"
-          flutter build apk --release --dart-define=API_URL="$TARGET_API_URL"
+          BUILD_NUM="${{ github.run_number }}"
+          BUILD_NAME="1.0.${BUILD_NUM}"
+          echo "Building Release APK v${BUILD_NAME}+${BUILD_NUM} with API_URL: $TARGET_API_URL"
+          flutter build apk --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="$BUILD_NUM" \
+            --dart-define=API_URL="$TARGET_API_URL"
+
+      - name: Generate version.json
+        run: |
+          BUILD_NUM="${{ github.run_number }}"
+          BUILD_NAME="1.0.${BUILD_NUM}"
+          cat > build/version.json <<EOF
+          {
+            "version": "${BUILD_NAME}",
+            "buildNumber": ${BUILD_NUM},
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/android-latest/app-release.apk",
+            "forceUpdate": false,
+            "releaseNotes": "Build #${BUILD_NUM} (${GITHUB_SHA::7})"
+          }
+          EOF
 
       - name: Verify Generated Release APK
         run: |
@@ -72,3 +94,15 @@ jobs:
           path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish Rolling Android Release
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Android Latest APK
+          prerelease: false
+          make_latest: true
+          files: |
+            apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+            apps/mobile/build/version.json
