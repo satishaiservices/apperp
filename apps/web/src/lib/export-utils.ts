@@ -170,9 +170,9 @@ export async function exportSubmissionsXlsxWithPhotos(submissions: any[], onProg
   head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A5C36' } };
   head.alignment = { vertical: 'middle', wrapText: true };
   headers.forEach((_, i) => (ws.getColumn(i + 1).width = i === 6 || i === 11 ? 36 : 18));
-  const PHOTO_W = 160; // px
-  const PHOTO_H = 120;
-  for (let i = 0; i < photoCols; i++) ws.getColumn(headers.length + 1 + i).width = PHOTO_W / 7;
+  const PHOTO_W = 200; // px
+  const PHOTO_H = 200; // px (fits 1:1 and 3:4 site photos cleanly)
+  for (let i = 0; i < photoCols; i++) ws.getColumn(headers.length + 1 + i).width = 29;
 
   const jobs = submissions.flatMap((s, r) =>
     (s.photos || []).slice(0, photoCols).map((p: any, c: number) => ({ s, p, r, c })),
@@ -183,7 +183,7 @@ export async function exportSubmissionsXlsxWithPhotos(submissions: any[], onProg
     6,
     async (j) => {
       const f = await fetchPhoto(j.s.id, j.p.id);
-      return f ? toThumbnail(f, 480) : null;
+      return f ? toThumbnail(f, 640) : null;
     },
     () => onProgress?.(`Fetching photos ${++done}/${jobs.length}…`),
   );
@@ -191,17 +191,17 @@ export async function exportSubmissionsXlsxWithPhotos(submissions: any[], onProg
   rows.forEach((row, r) => {
     const xr = ws.addRow(row.map((c) => (c === null || c === undefined ? '' : c)));
     xr.alignment = { vertical: 'top', wrapText: true };
-    if (submissions[r].photos?.length) xr.height = PHOTO_H * 0.75 + 6; // points
+    if (submissions[r].photos?.length) xr.height = PHOTO_H * 0.75 + 8; // points
   });
 
   jobs.forEach((j, k) => {
     const t = thumbs[k];
     if (!t) return;
     const id = wb.addImage({ buffer: t.bytes as any, extension: 'jpeg' });
-    const scale = Math.min(PHOTO_W / t.width, PHOTO_H / t.height);
+    const scale = Math.min((PHOTO_W - 8) / t.width, (PHOTO_H - 8) / t.height);
     ws.addImage(id, {
       tl: { col: headers.length + j.c + 0.05, row: j.r + 1 + 0.05 },
-      ext: { width: t.width * scale - 6, height: t.height * scale - 6 },
+      ext: { width: Math.round(t.width * scale), height: Math.round(t.height * scale) },
     });
   });
 

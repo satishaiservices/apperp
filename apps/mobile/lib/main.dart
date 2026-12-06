@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:civil_erp/core/services/app_update_service.dart';
 import 'package:civil_erp/core/theme/app_theme.dart';
 import 'package:civil_erp/features/attendance/presentation/attendance_screen.dart';
 import 'package:civil_erp/features/auth/data/auth_repository.dart';
@@ -18,10 +19,13 @@ void main() {
   runApp(const ProviderScope(child: CivilErpApp()));
 }
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/login',
     redirect: (context, state) {
       final isAuth = authState.isAuthenticated;
@@ -82,11 +86,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class CivilErpApp extends ConsumerWidget {
+class CivilErpApp extends ConsumerStatefulWidget {
   const CivilErpApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CivilErpApp> createState() => _CivilErpAppState();
+}
+
+class _CivilErpAppState extends ConsumerState<CivilErpApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppUpdateService.checkForUpdate(rootNavigatorKey.currentContext);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
