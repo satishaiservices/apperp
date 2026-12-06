@@ -25,23 +25,36 @@ class PhotoOverlayService {
       final frameInfo = await codec.getNextFrame();
       final image = frameInfo.image;
 
-      final w = image.width.toDouble();
-      final h = image.height.toDouble();
+      final srcW = image.width.toDouble();
+      final srcH = image.height.toDouble();
+
+      // Force 1:1 square aspect ratio (center-cropped; never 16:9).
+      final side = srcW < srcH ? srcW : srcH;
+      final outSide = side.round();
+      final w = outSide.toDouble();
+      final h = outSide.toDouble();
+      final srcRect = Rect.fromLTWH(
+        (srcW - side) / 2.0,
+        (srcH - side) / 2.0,
+        side,
+        side,
+      );
+      final dstRect = Rect.fromLTWH(0, 0, w, h);
 
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, w, h));
+      final canvas = Canvas(recorder, dstRect);
 
-      // 1. Draw base photo
-      canvas.drawImage(image, Offset.zero, Paint());
+      // 1. Draw center-cropped 1:1 base photo
+      canvas.drawImageRect(image, srcRect, dstRect, Paint());
 
       // 2. Responsive scaling based on image width (normalized against 1080px base)
-      final scale = (w / 1080.0).clamp(1.0, 3.5);
+      final scale = (w / 1080.0).clamp(0.75, 3.5);
       final cardMargin = 20.0 * scale;
       final cardWidth = w - (cardMargin * 2);
-      final cardPadding = 22.0 * scale;
+      final cardPadding = 24.0 * scale;
 
-      // Card height accommodates distinct typography sections
-      final cardHeight = 245.0 * scale;
+      // Card height accommodates larger, readable geotag typography
+      final cardHeight = 320.0 * scale;
       // Positioned on the TOP side of the photo to keep construction ground work clear
       final cardTop = cardMargin;
 
@@ -93,25 +106,26 @@ class PhotoOverlayService {
       // Row 1: Header Badge & Date
       _drawText(
         canvas: canvas,
-        text: '● KARYA SETU - SITE REPORTS • AUDIT',
+        text: '● KARYA SETU • AUDIT',
         offset: Offset(contentLeft, currentY),
-        fontSize: 17.0 * scale,
+        fontSize: 22.0 * scale,
         fontWeight: FontWeight.w800,
         color: const Color(0xFF34D399), // mint green
-        maxWidth: maxContentWidth * 0.55,
-        letterSpacing: 0.6,
+        maxWidth: maxContentWidth * 0.48,
+        letterSpacing: 0.5,
       );
 
       _drawText(
         canvas: canvas,
         text: '🕒 $timeFormatted',
-        offset: Offset(cardMargin + cardWidth - (280.0 * scale), currentY),
-        fontSize: 14.5 * scale,
-        fontWeight: FontWeight.w600,
+        offset: Offset(contentLeft + maxContentWidth * 0.48, currentY + (1.0 * scale)),
+        fontSize: 20.0 * scale,
+        fontWeight: FontWeight.w700,
         color: const Color(0xFFF1F5F9),
-        maxWidth: 260.0 * scale,
+        maxWidth: maxContentWidth * 0.52,
+        textAlign: TextAlign.right,
       );
-      currentY += 28.0 * scale;
+      currentY += 36.0 * scale;
 
       // Divider line inside HUD card
       canvas.drawLine(
@@ -121,67 +135,67 @@ class PhotoOverlayService {
           ..color = const Color(0x5534D399) // translucent mint divider
           ..strokeWidth = 1.5 * scale,
       );
-      currentY += 14.0 * scale;
+      currentY += 16.0 * scale;
 
       // Row 2: Project Title (Large and prominent)
       _drawText(
         canvas: canvas,
         text: 'PROJECT: $projectTitle',
         offset: Offset(contentLeft, currentY),
-        fontSize: 24.0 * scale,
+        fontSize: 32.0 * scale,
         fontWeight: FontWeight.w900,
         color: Colors.white,
         maxWidth: maxContentWidth,
       );
-      currentY += 38.0 * scale;
+      currentY += 48.0 * scale;
 
       // Row 3: Chainage Extents (Distinct warm golden-amber)
       _drawText(
         canvas: canvas,
         text: chainageString,
         offset: Offset(contentLeft, currentY),
-        fontSize: 21.0 * scale,
+        fontSize: 28.0 * scale,
         fontWeight: FontWeight.w800,
         color: const Color(0xFFFDE68A), // bright warm amber-cream
         maxWidth: maxContentWidth,
       );
-      currentY += 36.0 * scale;
+      currentY += 44.0 * scale;
 
       // Row 4: GPS Coordinates (Soft cyan-blue)
       _drawText(
         canvas: canvas,
         text: gpsString,
         offset: Offset(contentLeft, currentY),
-        fontSize: 19.0 * scale,
+        fontSize: 25.0 * scale,
         fontWeight: FontWeight.w700,
         color: const Color(0xFF93C5FD), // soft cyan-blue
         maxWidth: maxContentWidth,
       );
-      currentY += 34.0 * scale;
+      currentY += 42.0 * scale;
 
       // Row 5: Compliance Footer (Subtle slate)
       _drawText(
         canvas: canvas,
         text: 'OSHA / IRC COMPLIANT FIELD RECORD • TAMPER-EVIDENT TIMESTAMP',
         offset: Offset(contentLeft, currentY),
-        fontSize: 12.0 * scale,
+        fontSize: 17.0 * scale,
         fontWeight: FontWeight.w600,
         color: const Color(0xFFCBD5E1), // light slate
         maxWidth: maxContentWidth,
-        letterSpacing: 0.5,
+        letterSpacing: 0.4,
       );
 
       // 5. Finalize picture and compress to high-fidelity uniform JPEG (quality: 85)
       final picture = recorder.endRecording();
-      final stampedImage = await picture.toImage(image.width, image.height);
+      final stampedImage = await picture.toImage(outSide, outSide);
       final byteData =
           await stampedImage.toByteData(format: ui.ImageByteFormat.rawRgba);
 
       Uint8List compressedBytes;
       if (byteData != null) {
         final imgObj = img.Image.fromBytes(
-          width: image.width,
-          height: image.height,
+          width: outSide,
+          height: outSide,
           bytes: byteData.buffer,
           order: img.ChannelOrder.rgba,
         );
@@ -224,6 +238,7 @@ class PhotoOverlayService {
     required Color color,
     required double maxWidth,
     double? letterSpacing,
+    TextAlign textAlign = TextAlign.left,
   }) {
     final textPainter = TextPainter(
       text: TextSpan(
@@ -236,11 +251,12 @@ class PhotoOverlayService {
           fontFamily: 'Roboto',
         ),
       ),
+      textAlign: textAlign,
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
       ellipsis: '...',
     );
-    textPainter.layout(maxWidth: maxWidth);
+    textPainter.layout(minWidth: textAlign == TextAlign.right ? maxWidth : 0, maxWidth: maxWidth);
     textPainter.paint(canvas, offset);
   }
 }
