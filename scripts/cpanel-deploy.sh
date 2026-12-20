@@ -4,7 +4,9 @@
 # `production` branch already contains apps/api/dist and apps/web/.next.
 set -eEo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-LOG="$HOME/apperp-deploy.log"
+REPO_REL="${REPO#$HOME/}"
+REPO_NAME="$(basename "$REPO")"
+LOG="$HOME/${REPO_NAME}-deploy.log"
 trap 'echo "!! FAILED at line $LINENO: $BASH_COMMAND"' ERR
 main() {
 echo "=== $(date) deploy $(git -C "$REPO" log --oneline -1)"
@@ -12,12 +14,12 @@ echo "=== $(date) deploy $(git -C "$REPO" log --oneline -1)"
 for app in api web; do
   dir="$REPO/apps/$app"
   venv=""
-  for v in "$HOME"/nodevenv/repositories/apperp/apps/$app/*/; do if [ -f "$v/bin/activate" ]; then venv="$v"; fi; done
+  for v in "$HOME"/nodevenv/"$REPO_REL"/apps/$app/*/; do if [ -f "$v/bin/activate" ]; then venv="$v"; fi; done
   if [ -z "$venv" ]; then
-    echo "!! No Node.js virtualenv under $HOME/nodevenv/repositories/apperp/apps/$app - create it in Setup Node.js App"; ls -la "$HOME/nodevenv" "$HOME/nodevenv/repositories/apperp/apps" 2>&1 || true; exit 1
+    echo "!! No Node.js virtualenv under $HOME/nodevenv/$REPO_REL/apps/$app - create it in Setup Node.js App"; ls -la "$HOME/nodevenv" "$HOME/nodevenv/$REPO_REL/apps" 2>&1 || true; exit 1
   fi
   if [ ! -f "$dir/dist/main.js" ] && [ ! -f "$dir/.next/BUILD_ID" ]; then
-    echo "!! apps/$app has no build output - is the 'production' branch checked out?"; exit 1
+    echo "!! apps/$app has no build output - is the prebuilt branch (production or trial) checked out?"; exit 1
   fi
   stamp="$dir/tmp/.lock-hash"
   hash=$(md5sum "$dir/package-lock.json" | cut -d' ' -f1)

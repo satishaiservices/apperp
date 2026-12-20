@@ -99,8 +99,10 @@ const nextConfig = {
       .replace(/\/api\/?$/, '')
       .replace(/\/+$/, '');
 
-    // In production on apperp.yecindia.com, the API is mounted under /api
-    const apiBasePath = apiTarget.includes('apperp.yecindia.com') ? `${apiTarget}/api` : apiTarget;
+    // Preserve the /api mount for production subdomains (e.g. apperp/apptest.yecindia.com/api)
+    const apiBasePath = /\/api(\/v1)?\/?$/.test(internalApiUrl)
+      ? `${apiTarget}/api`
+      : apiTarget;
 
     return [
       {
